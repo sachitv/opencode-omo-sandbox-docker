@@ -47,6 +47,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
 
       - name: Install dependencies
         working-directory: services/git-broker
@@ -55,3 +57,11 @@ jobs:
       - name: Run tests
         working-directory: services/git-broker
         run: bun test
+
+      - name: Typecheck
+        working-directory: services/git-broker
+        run: bun run typecheck
+
+      - name: Compile broker binary
+        working-directory: services/git-broker
+        run: bun run build

@@ -1,25 +1,30 @@
 # syntax=docker/dockerfile:1.20.0
 
-FROM oven/bun:1-slim
+# Build stage: compile the broker into a standalone executable with Bun 1.5.
+FROM oven/bun:1.5.0-slim AS build
 
 WORKDIR /app
 
 COPY package.json package.json
 COPY tsconfig.json tsconfig.json
-RUN bun install --production
+RUN bun install
 
 COPY server.ts server.ts
-COPY server.test.ts server.test.ts
+RUN bun run build
+
+# Runtime stage: no Bun runtime or node_modules, only the compiled broker plus
+# the git and ssh binaries it shells out to.
+FROM debian:bookworm-slim
 
 # Use a dedicated uid so the shared mitm namespace can allow outbound SSH only
-# for this broker process and keep that exception away from the workspace. The
-# broker runs TypeScript directly under Bun rather than carrying a separate JS
-# build artifact.
+# for this broker process and keep that exception away from the workspace.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends git openssh-client ca-certificates && \
     rm -rf /var/lib/apt/lists/* && \
     useradd --uid 10001 --create-home --shell /usr/sbin/nologin broker
 
+COPY --from=build /app/dist/git-broker /usr/local/bin/git-broker
+
 USER broker
 
-CMD ["bun", "run", "server.ts"]
+CMD ["/usr/local/bin/git-broker"]
