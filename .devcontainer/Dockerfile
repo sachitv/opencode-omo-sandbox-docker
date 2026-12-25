@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.20.0
 
 # Use the official Bun image as a lightweight source for the Bun binary only.
-FROM oven/bun:1 AS bun-runtime
+FROM oven/bun:1.5.0 AS bun-runtime
 
 FROM ubuntu:24.04
 

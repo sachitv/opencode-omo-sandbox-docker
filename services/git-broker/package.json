@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "start": "bun run server.ts",
-    "test": "bun test"
+    "build": "bun compile --trim --outfile dist/git-broker server.ts",
+    "test": "bun test",
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.18.0",
